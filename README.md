@@ -51,7 +51,7 @@ looks in ID or passport photos, or to mislead. The skill won't put makeup on chi
 ## Credits & licence
 
 Created by **Ayşe İpek** — filmmaker and content creator, Istanbul ·
-[ayseipekfilm.netlify.app](https://ayseipekfilm.netlify.app/)
+[Portfolio](https://ayseipekfilm.netlify.app/) · [Instagram @simlibas](https://www.instagram.com/simlibas/)
 Code: MIT (see `LICENSE`). Models keep their own licences (Apache-2.0, BSD-3-Clause, MIT),
 see `THIRD_PARTY_NOTICES.md`. Example faces are synthetic (SFHQ dataset, MIT).
 
@@ -100,6 +100,6 @@ makyaj uygulamaz.
 ### Emeği geçen ve lisans
 
 Hazırlayan: **Ayşe İpek** — film yapımcısı ve içerik üreticisi, İstanbul ·
-[ayseipekfilm.netlify.app](https://ayseipekfilm.netlify.app/)
+[Portfolyo](https://ayseipekfilm.netlify.app/) · [Instagram @simlibas](https://www.instagram.com/simlibas/)
 Kod: MIT (`LICENSE`). Modeller kendi lisanslarını korur (Apache-2.0, BSD-3-Clause, MIT),
 bkz. `THIRD_PARTY_NOTICES.md`. Örnek yüzler yapaydır (SFHQ veri seti, MIT).
