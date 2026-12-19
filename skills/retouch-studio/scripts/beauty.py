@@ -9,6 +9,7 @@ and never reshapes the face.
 Examples
   python beauty.py in.jpg --preset natural
   python beauty.py in.jpg --preset filter                  # phone beauty-filter look, natural
+  python beauty.py in.jpg --preset groom                   # men: no makeup, beard and stubble kept
   python beauty.py in.jpg --preset soft --lips coral:0.4 -o out.jpg
   python beauty.py in.jpg --preset none --mascara 0.8      # lashes only
   python beauty.py in.jpg --smooth 0.4 --undereye 0.8 --debug
@@ -57,6 +58,9 @@ PRESETS = {
                      mascara=0.85, liner=("black", 0.8), wing=True, lips=("red", 0.65), gloss=0.3,
                      blush=("peach", 0.12), shadow=("taupe", 0.2), highlight=0.3, glow=0.2,
                      brows=("darkbrown", 0.3), sharpen=0.5),
+    # men / anyone who wants no makeup: clean-up only, beard and stubble left as they are
+    "groom": dict(smooth=0.3, blemish=True, undereye=0.55, eyes=0.3, teeth=0.3,
+                  sharpen=0.3, beard=True),
     "none": dict(),
 }
 
@@ -137,6 +141,53 @@ def smooth_skin(img, mask, s, amount):
     a = mask[..., None]
     out = f + a * (out - f)
     return np.clip(out * 255, 0, 255).astype(np.uint8)
+
+
+def beard_mask(img, lm, skin, s):
+    """Beard, moustache and stubble on the lower face, so skin effects can leave facial hair alone.
+
+    Hair is found against the person's own cheek skin: lower-face areas with much more fine texture
+    than the cheek (relative to their brightness, so shade and sun read the same) and a more muted
+    colour are hair.
+    Soft-edged; 1 = hair, 0 = skin.
+    """
+    h, w = img.shape[:2]
+    L = cv2.cvtColor(img, cv2.COLOR_RGB2LAB)[..., 0].astype(np.float32)
+    Ls = cv2.GaussianBlur(L, (0, 0), max(1.0, s * 0.02))
+    hp = L - Ls
+    energy = np.sqrt(cv2.GaussianBlur(hp * hp, (0, 0), max(1.5, s * 0.04)))
+    ref = np.zeros((h, w), np.uint8)
+    for c in (R_CHEEK, L_CHEEK):
+        cv2.circle(ref, tuple(np.round(lm[c]).astype(int)), max(3, int(s * 0.15)), 1, -1)
+    ref &= (skin > 0.5).astype(np.uint8)
+    if ref.sum() < 20:
+        return np.zeros((h, w), np.float32)
+    # texture contrast relative to brightness, so a face half in shade reads the same as one in sun
+    rel = energy / np.maximum(Ls, 20.0)
+    ref_r = float(np.median(rel[ref > 0]))
+    # lower face: from just under the nose (moustache) down; nothing above can be beard
+    top = float(lm[2][1]) - s * 0.05
+    zone = np.zeros((h, w), np.float32)
+    zone[int(max(0, top)):] = 1
+    zone = feather(zone, s * 0.08) * (skin > 0.05)
+    # skin, even in shadow, is smooth; hair is grainy: short hairs and pores-with-stubble give
+    # much more fine contrast than the same person's cheek
+    # and hair mutes the skin's colour (dark hairs over skin read greyer), which shadow and smile
+    # creases on bare skin do not
+    lab = cv2.cvtColor(img, cv2.COLOR_RGB2LAB).astype(np.float32)
+    sat = cv2.GaussianBlur(np.hypot(lab[..., 1] - 128, lab[..., 2] - 128), (0, 0), max(1.5, s * 0.04))
+    ref_sat = float(np.median(sat[ref > 0]))
+    muted = sat < ref_sat * 0.9
+    hair = ((rel > ref_r * 1.7 + 0.004) & muted & (zone > 0.5)).astype(np.uint8)
+    k = max(3, int(s * 0.06) | 1)
+    hair = cv2.morphologyEx(hair, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(hair, 8)
+    keep = np.zeros_like(hair)
+    for i in range(1, n):
+        if stats[i, cv2.CC_STAT_AREA] >= (s * 0.15) ** 2:
+            keep[lab == i] = 1
+    keep = cv2.dilate(keep, np.ones((3, 3), np.uint8), iterations=max(1, int(s * 0.03)))
+    return feather(keep, s * 0.05) * zone
 
 
 def under_eye(img, lm, s, amount):
@@ -521,6 +572,19 @@ def retouch_face(crop, lm, cfg, debug):
     s = face_size(lm)
     skin = skin_mask(lm, crop.shape)
     info = {}
+    face_skin = skin                                     # makeup still places itself on the whole face
+    if cfg.get("beard"):
+        hair = beard_mask(crop, lm, skin, s)
+        pct = float((hair * (face_skin > 0.5)).sum() / max(1.0, float((face_skin > 0.5).sum()))) * 100
+        if pct > 5:
+            # a face with real facial hair: stubble between the detected patches is too sparse to
+            # find, so the whole lower face gets only a light touch and no spot removal
+            lower = np.zeros(skin.shape, np.float32)
+            lower[int(max(0, lm[2][1])):] = 1
+            hair = np.maximum(hair, feather(lower, s * 0.1) * 0.7 * (skin > 0.05))
+        skin = skin * (1 - hair)                         # smoothing and spot removal never touch facial hair
+        debug["beard"] = hair
+        info["beard_pct"] = round(pct, 1)
     if cfg.get("blemish"):
         crop, info["blemishes"] = remove_blemishes(crop, skin, s)
     if cfg.get("undereye", 0) > 0:
@@ -537,9 +601,9 @@ def retouch_face(crop, lm, cfg, debug):
         crop, debug["shadow"] = eyeshadow(crop, lm, s, c, a)
     if cfg.get("blush"):
         c, a = cfg["blush"]
-        crop, debug["blush"] = blush(crop, lm, s, c, a, skin)
+        crop, debug["blush"] = blush(crop, lm, s, c, a, face_skin)
     if cfg.get("highlight", 0) > 0:
-        crop, debug["highlight"] = highlight(crop, lm, s, cfg["highlight"], skin)
+        crop, debug["highlight"] = highlight(crop, lm, s, cfg["highlight"], face_skin)
     if cfg.get("brows"):
         c, a = cfg["brows"]
         crop, debug["brows"] = brows(crop, lm, s, c, a)
@@ -574,6 +638,8 @@ def main():
     ap.add_argument("--gloss", type=float, help="lip shine 0-1 (with --lips)")
     ap.add_argument("--sharpen", type=float, help="crisp eyes, lashes, brows, lips 0-1")
     ap.add_argument("--wing", action=argparse.BooleanOptionalAction, help="winged eyeliner on/off")
+    ap.add_argument("--keep-beard", action=argparse.BooleanOptionalAction,
+                    help="leave beard, moustache and stubble untouched by smoothing (on in groom)")
     for k in ("lips", "blush", "shadow", "liner", "brows"):
         ap.add_argument(f"--{k}", help="colour:amount, e.g. rose:0.4 or #b03040:0.5 (lips also 'own'); 'off' to disable")
     ap.add_argument("--face", type=int, help="retouch only this face index (0 = largest)")
@@ -587,6 +653,8 @@ def main():
             cfg[k] = v
     if a.no_blemish:
         cfg["blemish"] = False
+    if a.keep_beard is not None:
+        cfg["beard"] = a.keep_beard
     for k in ("lips", "blush", "shadow", "liner", "brows"):
         v = getattr(a, k)
         if v == "off":
@@ -614,7 +682,7 @@ def main():
         if a.debug:
             tints = {"skin": (0, 255, 0), "undereye": (0, 160, 255), "lips": (255, 0, 0), "blush": (255, 0, 255),
                      "shadow": (255, 200, 0), "liner": (0, 0, 0), "brows": (120, 60, 0),
-                     "mascara": (0, 0, 120), "highlight": (255, 255, 0)}
+                     "mascara": (0, 0, 120), "highlight": (255, 255, 0), "beard": (255, 80, 0)}
             region = overlay[y0:y1, x0:x1]
             for k, m in dbg.items():
                 region[:] = blend(region, np.full_like(region, tints[k]), np.clip(m, 0, 1) * 0.45)
