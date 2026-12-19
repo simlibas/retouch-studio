@@ -1,6 +1,6 @@
 ---
 name: retouch-studio
-description: Photoshop-style photo retouching with free local AI. Portrait beauty (skin smoothing, blemish removal, under-eye dark circles, eye and teeth brightening, fuller lashes, glow), a natural phone beauty-filter look, digital makeup (lipstick with gloss, blush, highlight, eyeshadow, eyeliner, brows), object or person removal (content-aware fill), background removal, replacement or blur, AI upscaling, and Lightroom-style colour looks with .cube LUT export for CapCut and Resolve. Use whenever someone wants a photo retouched, beautified, cleaned up, cut out, recoloured or enlarged. Triggers include retouch, beautify, beauty filter, TikTok filter, smooth skin, dark circles, lashes, mascara, makeup, lipstick, remove person, remove object, erase, remove background, transparent PNG, blur background, upscale, enhance, colour grade, film look, LUT, rötuş, güzelleştir, güzellik filtresi, cilt, göz altı, kirpik, rimel, makyaj, ruj, arka planı sil, nesne sil, netleştir, büyüt, filtre, renk.
+description: Photoshop-style photo retouching with free local AI. Portrait beauty (skin smoothing, blemish removal, under-eye dark circles, eye and teeth brightening, fuller lashes, glow), a natural phone beauty-filter look, a no-makeup groom look for men that keeps beards and stubble, digital makeup (lipstick with gloss, blush, highlight, eyeshadow, eyeliner, brows), object or person removal (content-aware fill), background removal, replacement or blur, AI upscaling, and Lightroom-style colour looks with .cube LUT export for CapCut and Resolve. Use whenever someone wants a photo retouched, beautified, cleaned up, cut out, recoloured or enlarged. Triggers include retouch, beautify, beauty filter, TikTok filter, smooth skin, dark circles, lashes, mascara, makeup, lipstick, men, no makeup, beard, stubble, remove person, remove object, erase, remove background, transparent PNG, blur background, upscale, enhance, colour grade, film look, LUT, rötuş, güzelleştir, güzellik filtresi, cilt, göz altı, kirpik, rimel, makyaj, ruj, erkek, makyajsız, sakal, arka planı sil, nesne sil, netleştir, büyüt, filtre, renk.
 ---
 
 # Retouch Studio
@@ -43,6 +43,7 @@ Answer the user in their own language.
 ```bash
 python beauty.py in.jpg --preset natural                    # default: clean-up, a little lash and glow
 python beauty.py in.jpg --preset filter                     # the phone beauty-filter look, kept natural
+python beauty.py in.jpg --preset groom                      # no makeup at all; beard and stubble kept
 python beauty.py in.jpg --preset soft                       # light everyday makeup
 python beauty.py in.jpg --preset glam                       # evening makeup, winged liner
 python beauty.py in.jpg --preset bold-red                   # red lips + strong liner
@@ -52,7 +53,9 @@ python beauty.py in.jpg --preset filter --lips coral:0.4 --no-wing --face 0 -o o
 
 Sliders (0–1): `--smooth`, `--undereye`, `--eyes`, `--teeth`, `--mascara` (fuller, longer lashes),
 `--highlight` (cheekbones, nose bridge, cupid's bow, chin), `--glow` (soft dewy bloom), `--gloss` (lip shine),
-`--sharpen` (crisp eyes, lashes, brows, lips); `--wing/--no-wing`; `--no-blemish` keeps spots and freckles.
+`--sharpen` (crisp eyes, lashes, brows, lips); `--wing/--no-wing`; `--no-blemish` keeps spots and freckles;
+`--keep-beard/--no-keep-beard` leaves beard, moustache and stubble out of smoothing and spot removal
+(on in `groom`, add it to any preset).
 Makeup layers take `colour:amount`, colour = a name or `#rrggbb`, or `off`:
 `--lips` (own = the lips' natural colour, deeper; nude, rose, coral, red, berry, plum, pink) ·
 `--blush` (peach, softpink, bronze) · `--shadow` (brown, taupe, smoky, gold, mauve, bronze) ·
@@ -67,6 +70,16 @@ lowering everything.
 
 Taste rules — the goal is "rested and well-lit", never "filtered":
 - Start at `natural`; go up only when asked. Smoothing above 0.6 starts to look plastic.
+- **Men, and anyone who asks for "no makeup": use `groom`**, not `natural` (`natural` adds a little
+  mascara and glow, which reads as makeup on many men). Never add lips, liner, lashes, blush, shadow,
+  highlight or glow unless the person asks for that exact effect. If you can't tell whether a face
+  wants makeup, ask instead of guessing. In group photos give each face the right preset with `--face`.
+- Facial hair is part of the person: with any beard, moustache or stubble keep `--keep-beard` on, even
+  outside `groom`; otherwise stubble dots get "cleaned" as spots and the beard turns patchy. Check the
+  orange `beard` area in the `--debug` overlay covers the hair; the JSON gives `beard_pct`. When a
+  beard is found (over 5 %), the whole lower face also gets only a light touch, because sparse
+  stubble between the detected patches is too fine to find. Moles stay (they are not removed as spots
+  unless small and round; use `--no-blemish` if the person has moles worth keeping).
 - Smoothing keeps the face's light and shadow (nose, cheekbones, jaw) and only softens blotches.
   Always zoom the check on the nose and cheeks: if the nose looks flat or the face looks like a mask,
   lower `--smooth`.
