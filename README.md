@@ -13,6 +13,7 @@ to any service. **[Türkçe aşağıda ↓](#türkçe)**
 | Tool | What you can ask Claude |
 |---|---|
 | Beauty | "Retouch this portrait naturally", "hide my dark circles", "give me fuller lashes", "make it look like a beauty filter but real" |
+| No-makeup "groom" look | "Retouch this man's photo, no makeup, keep his beard" — clean skin and rested eyes; beard, moustache and stubble stay exactly as they are |
 | Makeup | lipstick with gloss (or your own lip colour, deeper), blush, highlight, eyeshadow, eyeliner, brows |
 | Remove objects | "remove the person in the background", "erase the cable", content-aware fill |
 | Background | transparent PNG cut-out, new colour or photo behind you, portrait-mode blur |
@@ -30,7 +31,7 @@ to any service. **[Türkçe aşağıda ↓](#türkçe)**
   cheekbones, jaw) and keeps pore texture. Makeup is sheer colour over the skin's own texture.
   Lashes are fine tapered strands that follow the lid.
 - **Never changes who you are.** No face slimming, no eye enlarging, no skin lightening.
-  Freckles and beauty marks can be kept.
+  Freckles and beauty marks can be kept. Facial hair is never smoothed away.
 - **Private.** No cloud APIs. Models download once from their publishers and run locally.
 
 ## Install
@@ -47,6 +48,12 @@ face 4 MB, upscaler 4 MB, background 176 MB, object removal 208 MB.
 
 Retouch photos of yourself or of people who agreed to it. Don't use it to change how someone
 looks in ID or passport photos, or to mislead. The skill won't put makeup on children.
+
+## Changelog
+
+- **v1.1.0** — New `groom` preset: retouch with no makeup at all. Beard, moustache and stubble are
+  detected and left untouched by smoothing and spot removal (also available as `--keep-beard` on any preset).
+- **v1.0.0** — First release.
 
 ## Credits & licence
 
@@ -70,6 +77,7 @@ hiçbir servise yüklenmez.
 | Araç | Claude'a şöyle söyleyebilirsin |
 |---|---|
 | Güzellik | "Bu portreyi doğal rötuşla", "göz altlarımı kapat", "kirpiklerimi belirginleştir", "TikTok filtresi gibi ama doğal olsun" |
+| Makyajsız "groom" | "Bu erkek fotoğrafını rötuşla, makyaj olmasın, sakalı kalsın" — temiz cilt ve dinlenmiş gözler; sakal, bıyık ve kirli sakal olduğu gibi kalır |
 | Makyaj | parlak ruj (ya da dudağın kendi rengini canlandırma), allık, aydınlatıcı, far, eyeliner, kaş |
 | Nesne silme | "arkadaki kişiyi sil", "kabloyu kaldır" (içeriğe duyarlı dolgu) |
 | Arka plan | şeffaf PNG, arkaya renk ya da başka fotoğraf, portre modu bulanıklık |
@@ -81,7 +89,7 @@ hiçbir servise yüklenmez.
 - **Plastik değil, gerçek.** Yumuşatma yüzün ışık-gölgesini (burun, elmacık, çene) ve gözenek
   dokusunu korur. Makyaj, cildin kendi dokusunun üstüne şeffaf renktir. Kirpikler göz kapağını
   takip eden, uca doğru incelen tellerdir.
-- **Seni değiştirmez.** Yüz inceltme, göz büyütme, ten açma yok. Çiller ve benler korunabilir.
+- **Seni değiştirmez.** Yüz inceltme, göz büyütme, ten açma yok. Çiller ve benler korunabilir. Sakal asla silinmez ya da düzleştirilmez.
 - **Gizli.** Bulut servisi yok. Modeller bir kez yayıncılarından iner ve bilgisayarda çalışır.
 
 ### Kurulum
