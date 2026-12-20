@@ -4,6 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Claude skill](https://img.shields.io/badge/Claude-skill-d97757)
 ![Runs locally](https://img.shields.io/badge/runs-100%25%20local%20%C2%B7%20CPU-2ea44f)
+[![Agensi](https://img.shields.io/badge/also%20on-Agensi-6c5ce7)](https://www.agensi.io/skills/retouch-studio-photo-retouch-beauty-filter-luts)
 
 **Photoshop-style photo retouching for Claude, with free local AI.**
 Natural beauty retouch, a "phone beauty filter" look that still looks real, digital makeup,
