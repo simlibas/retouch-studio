@@ -1,5 +1,10 @@
 # Retouch Studio
 
+[![Release](https://img.shields.io/github/v/release/simlibas/retouch-studio?label=release)](https://github.com/simlibas/retouch-studio/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Claude skill](https://img.shields.io/badge/Claude-skill-d97757)
+![Runs locally](https://img.shields.io/badge/runs-100%25%20local%20%C2%B7%20CPU-2ea44f)
+
 **Photoshop-style photo retouching for Claude, with free local AI.**
 Natural beauty retouch, a "phone beauty filter" look that still looks real, digital makeup,
 object removal, background tools, AI upscaling and film-style colour looks (with `.cube` LUTs for
@@ -43,6 +48,21 @@ to any service. **[Türkçe aşağıda ↓](#türkçe)**
 
 The skill installs any missing Python packages itself on first use. First-time model downloads:
 face 4 MB, upscaler 4 MB, background 176 MB, object removal 208 MB.
+
+**[⬇ Download retouch-studio.skill (latest)](https://github.com/simlibas/retouch-studio/releases/latest/download/retouch-studio.skill)**
+
+### Requirements
+
+- Python 3.9 or newer (Claude's own environment already has it)
+- Works on Windows, macOS and Linux; no GPU needed
+- About 4 GB of free RAM for object removal and upscaling; the other tools need less
+- An internet connection the first time, to install packages and download the models
+
+### Troubleshooting
+
+- **"Module not found":** ask Claude to run `scripts/setup.sh` again; it installs only what is missing.
+- **Object removal looks soft:** remove big objects in two smaller passes.
+- **"no face found":** beauty tools need a clearly visible face; try a larger, more front-facing photo.
 
 ## Use it responsibly
 
@@ -96,6 +116,10 @@ hiçbir servise yüklenmez.
 
 **Claude (web, masaüstü, mobil):** [Releases](../../releases) bölümünden `retouch-studio.skill`
 dosyasını indir ve Claude'un Skills ayarlarından ekle. Sonra Claude'a bir fotoğrafı rötuşlamasını söyle.
+
+**[⬇ retouch-studio.skill dosyasını indir (son sürüm)](https://github.com/simlibas/retouch-studio/releases/latest/download/retouch-studio.skill)**
+
+**Gereksinimler:** Python 3.9 ve üzeri, Windows / macOS / Linux, ekran kartı gerekmez, nesne silme ve büyütme için yaklaşık 4 GB boş RAM, ilk kullanımda internet bağlantısı.
 
 **Claude Code:** `skills/retouch-studio` klasörünü `~/.claude/skills/` içine kopyala.
 
