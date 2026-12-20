@@ -53,7 +53,7 @@ face 4 MB, upscaler 4 MB, background 176 MB, object removal 208 MB.
 
 ### Requirements
 
-- Python 3.9 or newer (Claude's own environment already has it)
+- Python 3.10 or newer (Claude's own environment already has it)
 - Works on Windows, macOS and Linux; no GPU needed
 - About 4 GB of free RAM for object removal and upscaling; the other tools need less
 - An internet connection the first time, to install packages and download the models
@@ -119,7 +119,7 @@ dosyasını indir ve Claude'un Skills ayarlarından ekle. Sonra Claude'a bir fot
 
 **[⬇ retouch-studio.skill dosyasını indir (son sürüm)](https://github.com/simlibas/retouch-studio/releases/latest/download/retouch-studio.skill)**
 
-**Gereksinimler:** Python 3.9 ve üzeri, Windows / macOS / Linux, ekran kartı gerekmez, nesne silme ve büyütme için yaklaşık 4 GB boş RAM, ilk kullanımda internet bağlantısı.
+**Gereksinimler:** Python 3.10 ve üzeri, Windows / macOS / Linux, ekran kartı gerekmez, nesne silme ve büyütme için yaklaşık 4 GB boş RAM, ilk kullanımda internet bağlantısı.
 
 **Claude Code:** `skills/retouch-studio` klasörünü `~/.claude/skills/` içine kopyala.
 
